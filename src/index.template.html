@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>Toast Survivors: Therapy Hours</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="description" content="Survive the waves, feed the CRUMB-O-MAT, eat the truck. An arena roguelite in the Therapy Toaster world.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Arial Black",Impact,"Helvetica Neue",sans-serif;color:#f2ecd6}
+#wrap{position:absolute;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#05070d}
+#cv{position:absolute;inset:0;width:1280px;height:720px;image-rendering:pixelated}
+#wrap:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+#ui{position:absolute;inset:0;pointer-events:none}
+#ui.scr{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:rgba(5,7,13,.78)}
+#ui.scr.title{background:rgba(5,7,13,.55);justify-content:space-between;padding:10px 0}
+.btn{pointer-events:auto;font:inherit;font-size:20px;letter-spacing:1px;background:#05070d;color:#FFD400;border:3px solid #FFD400;padding:10px 22px;cursor:pointer;box-shadow:4px 4px 0 #ff00c8,-2px -2px 0 #00f0ff;min-height:48px}
+.btn:hover{background:#FFD400;color:#05070d}.btn:active{transform:translate(2px,2px)}
+.btn.big{font-size:28px;padding:12px 34px;background:#FFD400;color:#05070d}.btn.big:hover{background:#fff}
+.btn.poor{opacity:.45}
+.chip{pointer-events:auto;font:inherit;font-size:14px;background:#111;color:#f2ecd6;border:2px solid #555;padding:6px 12px;margin:2px;cursor:pointer;min-height:36px}
+.chip.on{border-color:#FFD400;color:#05070d;background:#FFD400}
+.row{display:flex;gap:16px;align-items:center;justify-content:center}
+.glitch{position:relative;color:#FFD400;letter-spacing:2px;text-shadow:3px 0 #ff00c8,-3px 0 #00f0ff;animation:gl 2.4s infinite steps(1)}
+.glitch.big{font-size:84px;line-height:1}.glitch.mid{font-size:40px}
+@keyframes gl{0%,92%{transform:none;text-shadow:3px 0 #ff00c8,-3px 0 #00f0ff}93%{transform:translate(-4px,1px) skewX(8deg);text-shadow:-6px 0 #ff00c8,6px 0 #00f0ff}96%{transform:translate(3px,-1px);clip-path:inset(20% 0 40% 0)}}
+.sub{font-size:30px;color:#fff;letter-spacing:10px;background:#FFD400;color:#05070d;padding:2px 18px;display:inline-block}
+.title-box{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.tag{font-family:Arial,sans-serif;font-weight:700;font-size:18px;margin:4px}
+.best{font-size:16px;color:#00f0ff;margin:0}.hint{font-family:Arial,sans-serif;font-size:13px;color:#aaa;margin:0}
+.title-wall{display:flex;gap:6px;justify-content:center;width:100%;overflow:hidden;opacity:.9}
+.art{flex:none;border:2px solid #FFD400;background-repeat:no-repeat;animation-name:art8;animation-iteration-count:infinite;animation-timing-function:steps(8);image-rendering:auto;box-shadow:3px 3px 0 #ff00c8}
+@keyframes art8{from{background-position:0 0}to{background-position:calc(var(--w) * -8) 0}}
+.hdr{margin:0;font-size:36px;color:#FFD400;text-shadow:3px 0 #ff00c8,-3px 0 #00f0ff}
+.small{font-family:Arial,sans-serif;font-size:12px;color:#bbb;font-weight:400}
+.chars{display:flex;gap:12px}
+.card{pointer-events:auto;background:#0d0f16;border:3px solid #333;padding:10px;position:relative}
+.card.char{width:228px;height:390px;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center}
+.card.char.sel{border-color:var(--c);box-shadow:0 0 0 3px #05070d,0 0 24px var(--c)}
+.card h3{margin:4px 0 0;font-size:20px;color:#fff}.csub{color:var(--c);font-size:14px}
+.card ul{font-family:Arial,sans-serif;font-weight:700;font-size:12.5px;text-align:left;padding-left:16px;margin:8px 0;color:#ddd}
+.port canvas{width:110px;height:110px;image-rendering:pixelated;background:radial-gradient(circle,#222,#05070d)}
+.start{margin-top:auto;font-size:13px;color:#FFD400;display:flex;align-items:center;gap:6px}.start img{width:28px;height:28px}
+.opts{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:16px}
+.shoptop{display:flex;align-items:center;gap:18px;width:100%;justify-content:space-between}
+.wall{display:flex;gap:6px}.crumbs{font-size:30px;color:#FFD400}
+.shopmid{display:flex;gap:12px;width:100%;flex:1;min-height:0}
+.offers{display:flex;gap:10px;flex:1}
+.card.offer{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;border-color:var(--c);gap:4px}
+.card.offer.locked{box-shadow:0 0 0 3px #FFD400 inset}.card.offer.sold{opacity:.4}
+.oicon img{width:72px;height:72px;image-rendering:pixelated;background:#05070d;border:2px solid #333}
+.card.offer p{font-family:Arial,sans-serif;font-weight:700;font-size:13px;margin:2px 0;flex:1}
+.tier{font-size:14px}.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.cls{font-size:11px;border:1px solid var(--c);color:var(--c);padding:1px 5px;font-family:Arial,sans-serif;font-weight:700}
+.btn.buy{width:100%;font-size:18px;padding:6px}.lock{width:100%}
+.soldtag{font-size:24px;color:#ff2045;margin-top:auto}
+.stats{width:220px;background:#0d0f16;border:2px solid #333;padding:8px;font-family:Arial,sans-serif;font-size:12.5px;overflow:auto}
+.stats h4{margin:0 0 4px;color:#FFD400;font-family:"Arial Black",sans-serif}
+.st{display:flex;justify-content:space-between;padding:1px 0;border-bottom:1px solid #1d2030}.st.pos b{color:#9dff6a}.st.neg b{color:#ff2045}
+.shopbot{display:flex;width:100%;gap:16px;align-items:flex-end;justify-content:space-between}
+.lbl{font-size:13px;color:#FFD400;margin-top:4px}
+.wrow,.irow{display:flex;gap:6px;flex-wrap:wrap}
+.wslot{pointer-events:auto;width:56px;height:56px;border:3px solid var(--c,#333);background:#05070d;position:relative;cursor:pointer}
+.wslot img{width:100%;height:100%;image-rendering:pixelated}.wslot span{position:absolute;right:2px;bottom:0;font-size:11px;color:var(--c)}
+.wslot em{position:absolute;left:0;top:-14px;font-size:10px;color:#9dff6a;font-style:normal}.wslot.empty{border-style:dashed;cursor:default}
+.islot{width:40px;height:40px;border:2px solid #555;position:relative;background:#05070d}.islot img{width:100%;height:100%}.islot span{position:absolute;right:1px;bottom:-2px;font-size:12px;color:#FFD400}
+.clsline{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;max-width:760px}
+.shopbtns{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.radar{display:flex;gap:6px;font-size:13px}.radar span{border:1px solid #555;padding:2px 6px}.radar .elite{border-color:#ff00c8;color:#ff00c8}.radar .boss{border-color:#ff2045;color:#ff2045}
+#wmenu .wm{position:absolute;left:20px;bottom:150px;background:#05070d;border:3px solid #FFD400;padding:12px;display:flex;flex-direction:column;gap:8px;width:300px;pointer-events:auto}
+.ups{display:flex;gap:14px;margin-right:230px}.card.up{width:205px;height:200px;cursor:pointer;border-color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.card.up:hover{transform:translateY(-4px)}.upv{font-size:22px;color:#9dff6a}
+.levelup .stats{position:absolute;right:20px;top:20px;height:600px}
+.levelup .hdr,.levelup .row{margin-right:230px}
+.summary{font-size:18px;display:flex;flex-direction:column;gap:8px;align-items:center}.newbest{color:#9dff6a;font-size:24px}
+.credits{width:1180px;height:580px;overflow:auto;font-family:Arial,sans-serif;font-size:14px;pointer-events:auto;padding-right:8px}
+.credits h3{font-family:"Arial Black",sans-serif;color:#FFD400;margin:8px 0 4px}.credits p{margin:4px 0}.crgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:12px}
+.cr{display:flex;gap:10px;align-items:center}.cr span{color:#aaa}.cr i{color:#00f0ff}
+#pausebtn{position:absolute;right:16px;top:14px;width:56px;height:56px;font-size:22px;padding:0;display:none;z-index:5}
+#pausemenu{position:absolute;inset:0;background:rgba(5,7,13,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6}
+#toast{position:absolute;left:50%;top:90px;transform:translateX(-50%);background:#FFD400;color:#05070d;padding:8px 18px;font-size:18px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7}#toast.on{opacity:1}
+#rotate{position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#FFD400;font-size:14px;display:none;pointer-events:none}
+</style></head>
+<body>
+<div id="wrap"><canvas id="cv" width="1280" height="720"></canvas><div id="ui"></div>
+<button id="pausebtn" class="btn" data-act="pause" aria-label="Pause">II</button><div id="pausemenu"></div><div id="toast"></div></div>
+<div id="rotate">Turn your phone sideways for the best view</div>
+<script>
+/*__GAME_JS__*/
+</script>
+</body></html>
