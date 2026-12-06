@@ -5,9 +5,11 @@ An arena roguelite in the Therapy Toaster world. Pick a survivor, live through t
 **Status:** playable prototype (branch `prototype`).
 
 ## Play
-- Open `index.html` in a browser (works from a file), or serve the folder: `python3 -m http.server` then open http://localhost:8000/.
-- Desktop: WASD / arrow keys to move, P or Esc to pause.
+**Live:** https://therapytoaster.github.io/toast-survivors/
+
+- Desktop: WASD or arrow keys to move, P or Esc to pause. Weapons fire on their own.
 - Phone / touch: drag anywhere for the floating stick. Landscape works best. The pause button is top-right.
+- To run it locally, open `index.html` in a browser (it works from a file), or serve the folder: `python3 -m http.server` then open http://localhost:8000/.
 
 ## What's in it
 - 5 survivors with their own rules: Fat Coty, Mr. Toasty, Chrome Skull, ACID, Therapy Toaster (Cybertruck).
