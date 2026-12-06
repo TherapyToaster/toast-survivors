@@ -53,7 +53,7 @@ Coty's persona bosses (Toasty Coty, Triggered Coty, Yellow Blankey, InsiderNoThr
 - **CRUMB-O-MAT**: 4 offers per shop (weapons and items). Buy, or lock with a **Bread Tie** (his item). **Reroll** price rises each press and resets every shop (Brotato's formula). Buy all 4 = one free reroll. Recycle gives 25% back.
 - Price inflation by wave, tiers unlock by wave (II from shop 2, III from 4, IV from 8).
 - Level-up cards: 1 of 4 stat picks, tiers I-IV.
-- **Stats (v1, 14)**: Max HP, HP Regen, Life Steal, Damage %, Melee, Ranged, Elemental, Engineering, Attack Speed, Crit, Range, Armor, Dodge, Speed, Luck, Harvesting. (Harvesting = "Crumb Tray": +crumbs/XP each wave, grows 5%.)
+- **Stats (v1, 16)**: Max HP, HP Regen, Life Steal, Damage %, Melee, Ranged, Elemental, Engineering, Attack Speed, Crit, Range, Armor, Dodge, Speed, Luck, Harvesting. (Harvesting = "Crumb Tray": +crumbs/XP each wave, grows 5%.)
 - **Burn Levels 0-5** instead of Danger: 0 base; 1 more enemy types; 2 one elite wave (11/12); 3 +12% enemy HP/damage; 4 +26% and three special waves (11-12, 14-15, 17-18); 5 +40% and two bosses. Clearing a level unlocks a character.
 - Shop shows a "next waves" radar from Burn 2.
 - Run ends at 0 HP, or when the boss dies.
