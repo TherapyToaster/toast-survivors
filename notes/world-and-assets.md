@@ -77,7 +77,7 @@ Butter Knife, Fork, Oven Mitt (blocks a hit), Pop-Up Spring (ring of crumbs when
 - Check with Coty before showing specific SkulRz tokens (collection founder is @Rescueldn); token ownership: GLITCHED SKULLZ #087 and #002 left his wallet on Dec 5-6, so don't claim them as owned.
 
 ## Not found / not verified
-- No source code for Feed Fat Coty, Final Bite, Cybertruck then Mars beyond the built bundles (no public game repos on GitHub; GitHub API rate-limited from the box, so `TherapyToaster/*` /games folder was not listed).
+- No editable source for Feed Fat Coty, Final Bite, Cybertruck then Mars. Public backup repos exist (github.com/TherapyToaster/feed-fat-coty, fat-coty-final-bite, cybertruck-then-mars) but they hold only the minified published builds, same as /workspace/game-backups/*. The GitHub API was rate-limited from the box; I confirmed repo contents from the web pages.
 - The "Electric Speed Square" phrase for the Cyberbeast plate: not in any sheet, backup, or source I searched. Only in the brief's memory notes. Not used in the pitch as canon.
 - No TSTR coin art found; none needed.
 - X accounts (@TherapyToaster etc.) not skimmed; the personas' look and humor are covered by the studios' sheets and sprite code. Can do on request.
