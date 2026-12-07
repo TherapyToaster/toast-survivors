@@ -9,6 +9,7 @@ An arena roguelite in the Therapy Toaster world. Pick a survivor, live through t
 
 - Desktop: WASD or arrow keys to move, P or Esc to pause. Weapons fire on their own.
 - Phone / touch: drag anywhere for the floating stick. Landscape works best. The pause button is top-right.
+- Settings (pause menu or character select): Quality AUTO / HIGH / LOW (AUTO drops to LOW if the frame rate stays under 48 fps), and Screen shake + hit-stop ON / OFF.
 - To run it locally, open `index.html` in a browser (it works from a file), or serve the folder: `python3 -m http.server` then open http://localhost:8000/.
 
 ## What's in it
@@ -25,5 +26,6 @@ An arena roguelite in the Therapy Toaster world. Pick a survivor, live through t
 - `src/10-art.js` (sprites), `20-audio.js` (procedural sound), `30-game.js` (loop, combat, AI, render), `40-ui.js` (screens), `50-main.js` (boot, input, scaling).
 - `python3 tools/build.py` inlines `src/*.js` into `index.html`. Run it after every edit.
 - `python3 tools/smoke_test.py [url] [outdir]`: headless Chrome smoke test that plays a few waves and saves screenshots.
+- `python3 tools/smoke_v2.py [url] [outdir]`: graphics/weapons check: arsenal gameplay shots, FPS sampling at high and low quality, a per-weapon solo damage check, shop, level-up, boss and phone shots.
 
 Vanilla JS and Canvas 2D at 1280x720 logical size, scaled to fit, with a fixed 60 Hz update. No libraries, no build tools beyond the inline script.

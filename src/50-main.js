@@ -21,5 +21,8 @@ function boot(){cv=document.getElementById('cv');cx2d=cv.getContext('2d');uiEl=d
 }
 // test hooks (used by the headless smoke test)
 window.__ts={G,get R(){return R},UI,start:(c='fatcoty',b=0,l=10)=>{newRun(c,b,l);ui('')},speed:n=>{G.speed=n},auto:on=>{G.auto=on},god:on=>{G.god=on},
-  endWave:()=>{if(R){R.t=0}},buy,openShop,nextWave,takeFirstUpgrade:()=>{const b=document.querySelector('[data-act=up]');if(b)b.click()},state:()=>G.state,kill:e=>killEnemy(e),bossTest:(c='fatcoty')=>{newRun(c,0,10);ui('');startWave(10)}};
+  endWave:()=>{if(R){R.t=0}},buy,openShop,nextWave,takeFirstUpgrade:()=>{const b=document.querySelector('[data-act=up]');if(b)b.click()},state:()=>G.state,kill:e=>killEnemy(e),bossTest:(c='fatcoty')=>{newRun(c,0,10);ui('');startWave(10)},
+  arm:(list)=>{R.weapons=list.map(([id,tier])=>({id,tier,cd:Math.random()*.5,anim:0,ang:0}));calcStats()},
+  fps:()=>{const s=FPS.samples.slice().sort((a,b)=>a-b);return {ema:Math.round(FPS.ema),p5:Math.round(s[Math.floor(s.length*.05)]||0),median:Math.round(s[s.length>>1]||0),n:s.length,quality:Q().name}},
+  fpsReset:()=>{FPS.samples.length=0},set:SET,setQ:q=>{SET.quality=q}};
 addEventListener('load',boot);

@@ -5,9 +5,9 @@ const AU={ctx:null,master:null,on:true,music:true,last:{},mus:null,step:0,next:0
 function auInit(){if(AU.ctx)return;try{AU.ctx=new (window.AudioContext||window.webkitAudioContext)();AU.master=AU.ctx.createGain();AU.master.gain.value=.35;AU.master.connect(AU.ctx.destination)}catch(e){AU.ctx=null}}
 function tone(f,d,type='square',v=.2,slide=0,delay=0){const c=AU.ctx;if(!c||!AU.on)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+d+.02)}
-function noise(d,v=.2,hp=800,delay=0){const c=AU.ctx;if(!c||!AU.on)return;const t=c.currentTime+delay,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
-  const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=c.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(AU.master);s.start(t)}
-function sfx(k){if(!AU.ctx||!AU.on)return;const now=AU.ctx.currentTime;const gap={hit:.04,shoot:.06,crumb:.03,zap:.08,thrust:.06}[k]||0;if(gap&&AU.last[k]&&now-AU.last[k]<gap)return;AU.last[k]=now;
+function noise(d,v=.2,hp=800,delay=0,type='highpass',sweep=0){const c=AU.ctx;if(!c||!AU.on)return;const t=c.currentTime+delay,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
+  const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(hp,t);if(sweep)f.frequency.exponentialRampToValueAtTime(Math.max(40,hp*sweep),t+d);const g=c.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(AU.master);s.start(t)}
+function sfx(k){if(!AU.ctx||!AU.on)return;const now=AU.ctx.currentTime;const gap={hit:.04,shoot:.06,crumb:.03,zap:.08,thrust:.06,swish:.07,clink:.08,thud:.08,pop:.08,squelch:.07,hum:.15,shard:.05,splat:.05,crit:.06}[k]||0;if(gap&&AU.last[k]&&now-AU.last[k]<gap)return;AU.last[k]=now;
   switch(k){
   case'shoot':tone(660,.06,'square',.06,.5);break;
   case'thrust':noise(.06,.08,2500);break;
@@ -26,7 +26,18 @@ function sfx(k){if(!AU.ctx||!AU.on)return;const now=AU.ctx.currentTime;const gap
   case'win':[523,659,784,1047].forEach((f,i)=>tone(f,.25,'square',.14,1,i*.18));break;
   case'lose':[392,330,262,196].forEach((f,i)=>tone(f,.3,'triangle',.14,1,i*.2));break;
   case'wave':tone(440,.08,'square',.1);tone(660,.12,'square',.1,1,.09);break;
-  case'click':tone(1000,.03,'square',.05);break;}}
+  case'click':tone(1000,.03,'square',.05);break;
+  // weapon voices
+  case'swish':noise(.12,.13,900,0,'bandpass',4);tone(1800,.05,'sine',.03,1.6,.02);break;           // butter knife swing + shine
+  case'clink':tone(2400,.09,'triangle',.07,.98);tone(3100,.07,'triangle',.05,.98,.015);tone(1700,.06,'triangle',.04,1,.03);break; // fork prongs
+  case'thud':tone(110,.18,'sine',.25,.45);noise(.1,.16,300,0,'lowpass');break;                      // oven mitt punch
+  case'pop':tone(320,.09,'square',.08,2.2);noise(.05,.1,1500);break;                                // toast pops out
+  case'squelch':noise(.07,.09,700,0,'lowpass',.4);tone(240,.05,'sine',.05,.6);break;                // butter stream
+  case'hum':tone(180,.4,'sawtooth',.05,1.5);tone(540,.4,'sine',.05,1.5);break;                      // lightbar sweep
+  case'shard':noise(.05,.08,3000);break;
+  case'splat':noise(.08,.1,500,0,'lowpass',.5);break;
+  case'crit':tone(1568,.06,'square',.06,1.2);break;
+  case'trans':noise(.18,.08,4000,0,'highpass',.3);tone(880,.12,'square',.05,.25);break;}}
 // music: looping square bass (55,55,82,55,49,73,55,65 Hz, a note every .24s) + hats
 const BASS=[55,55,82,55,49,73,55,65];
 function musicTick(playing){const c=AU.ctx;if(!c||!AU.on||!AU.music||!playing)return;

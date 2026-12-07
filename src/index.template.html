@@ -81,6 +81,29 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #pausemenu{position:absolute;inset:0;background:rgba(5,7,13,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6}
 #toast{position:absolute;left:50%;top:90px;transform:translateX(-50%);background:#FFD400;color:#05070d;padding:8px 18px;font-size:18px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7}#toast.on{opacity:1}
 #rotate{position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#FFD400;font-size:14px;display:none;pointer-events:none}
+
+/* ---- v2 polish: toast-shade card frames, glitch-in screens ---- */
+#ui.scr{animation:glitchin .38s steps(5) both}
+@keyframes glitchin{0%{clip-path:inset(40% 0 45% 0);transform:translateX(-18px);filter:hue-rotate(90deg)}25%{clip-path:inset(10% 0 70% 0);transform:translateX(14px)}50%{clip-path:inset(60% 0 5% 0);transform:translateX(-8px)}75%{clip-path:inset(0 0 20% 0);transform:translateX(4px)}100%{clip-path:inset(0 0 0 0);transform:none;filter:none}}
+.card.offer,.card.up{background:#0d0f16;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#0d0f16) 0,#0d0f16 42%,#090a10 100%);box-shadow:inset 0 0 0 2px #05070d,0 6px 0 #05070d;transition:transform .12s}
+.card.offer:hover,.card.up:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 2px #05070d,0 10px 0 #05070d,0 0 22px color-mix(in srgb,var(--g) 45%,transparent)}
+.card .fr{position:absolute;inset:-7px;pointer-events:none;background:
+ linear-gradient(var(--c),var(--c)) top left/18px 4px,linear-gradient(var(--c),var(--c)) top left/4px 18px,
+ linear-gradient(var(--c),var(--c)) top right/18px 4px,linear-gradient(var(--c),var(--c)) top right/4px 18px,
+ linear-gradient(var(--c),var(--c)) bottom left/18px 4px,linear-gradient(var(--c),var(--c)) bottom left/4px 18px,
+ linear-gradient(var(--c),var(--c)) bottom right/18px 4px,linear-gradient(var(--c),var(--c)) bottom right/4px 18px;background-repeat:no-repeat}
+.card.t2 .fr,.card.t3 .fr{inset:-9px}
+.card.t1{box-shadow:inset 0 0 0 2px #05070d,0 6px 0 #05070d,0 0 12px color-mix(in srgb,var(--g) 30%,transparent)}
+.card.t2{box-shadow:inset 0 0 0 2px #05070d,0 6px 0 #05070d,0 0 16px color-mix(in srgb,var(--g) 40%,transparent)}
+.card.t3{animation:ember 1.4s ease-in-out infinite alternate;background:linear-gradient(180deg,#2a0e06 0,#140806 45%,#090a10 100%)}
+@keyframes ember{from{box-shadow:inset 0 0 0 2px #05070d,0 6px 0 #05070d,0 0 10px #ff3a1088}to{box-shadow:inset 0 0 0 2px #05070d,0 6px 0 #05070d,0 0 26px #ff3a10cc}}
+.card.t3::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 100%,#ff4a1c33,transparent 40%),radial-gradient(circle at 85% 90%,#ffb62722,transparent 35%)}
+.oicon{position:relative}.oicon img{image-rendering:auto;background:radial-gradient(circle,color-mix(in srgb,var(--g,#fff) 30%,#11131b) 0,#05070d 70%);border:2px solid var(--c)}
+.wslot img{image-rendering:auto}.start img{image-rendering:auto}
+.sticon{width:48px;height:48px}
+.upv{text-align:center}.shopbot .wrow{margin-top:14px}
+.card.up .tier{font-size:13px;letter-spacing:1px}
+.card.offer.item{--c:#e8e0c8}
 </style></head>
 <body>
 <div id="wrap"><canvas id="cv" width="1280" height="720"></canvas><div id="ui"></div>

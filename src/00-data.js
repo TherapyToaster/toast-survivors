@@ -10,7 +10,10 @@ const STAT_LABEL={maxhp:'Max HP',regen:'HP Regen',lifesteal:'Life Steal',dmg:'% 
 const UPGRADES={maxhp:[3,6,9,12],regen:[2,3,4,5],lifesteal:[1,2,3,4],dmg:[5,8,12,16],melee:[2,4,6,8],ranged:[1,2,3,4],elem:[1,2,3,4],eng:[2,3,4,5],aspd:[5,10,15,20],crit:[3,5,7,9],range:[15,30,45,60],armor:[1,2,3,4],dodge:[3,6,9,12],speed:[3,6,9,12],luck:[5,10,15,20],harvest:[5,8,10,12]};
 const UP_NAME={maxhp:'Crust',regen:'Therapy',lifesteal:'Sweet Tooth',dmg:'Hot Plate',melee:'Knuckles',ranged:'Aim',elem:'Coils',eng:'Wiring',aspd:'Pop-Up Timer',crit:'Sharp Crumbs',range:'Long Cord',armor:'Oven Glove',dodge:'Glitch Step',speed:'Butter Feet',luck:'Lucky Slice',harvest:'Crumb Tray'};
 const TIER_NAME=['Pale','Golden','Dark','Charcoal'];
-const TIER_COL=['#cfcfcf','#FFD400','#ff2bd6','#ff3b3b'];
+// toast shades: border/ink colour per tier, plus a glow colour used for tier effects
+const TIER_COL=['#f0e2b6','#ffbe2e','#d0702a','#ff4a1c'];
+const TIER_GLOW=['#fff3c4','#ffd400','#ff8a2a','#ff3a10'];
+const TIER_SCALE=[1,1.15,1.32,1.55];
 
 // weapon classes (set bonuses). lv = held weapons of the class minus 1 (2 weapons = lv1 ... 6 = lv5)
 const CLASSES={
@@ -24,14 +27,14 @@ const CLASSES={
 
 // weapons: arrays are per tier I..IV. kind: thrust (melee line), proj (ranged), chain (zap), aura (pulse)
 const WEAPONS={
-  knife:{name:'Butter Knife',cls:['cutlery','butter'],kind:'thrust',melee:true,dmg:[6,10,16,26],sc:{melee:.8},cd:[.85,.8,.74,.66],range:150,w:26,crit:.18,critx:2,price:14,desc:'Quick thrust. Hits everything in a line.'},
-  fork:{name:'Fork',cls:['cutlery'],kind:'thrust',melee:true,dmg:[9,15,24,38],sc:{melee:1},cd:[1.2,1.15,1.05,.95],range:205,w:20,crit:.28,critx:2.3,price:18,desc:'Long lunge. Big crits.'},
-  mitts:{name:'Oven Mitts',cls:['bruiser'],kind:'thrust',melee:true,dmg:[10,17,27,42],sc:{melee:1.1},cd:[.95,.9,.85,.78],range:110,w:40,crit:.05,critx:1.5,kb:34,price:16,desc:'Short, heavy punches with knockback.'},
-  chomp:{name:'Chomp',cls:['bruiser','butter'],kind:'thrust',melee:true,dmg:[16,26,40,62],sc:{melee:1.2},cd:[1.45,1.35,1.25,1.1],range:95,w:46,crit:.1,critx:2,heal:[1,1,2,3],price:20,desc:'Short bite. Heals you on hit.'},
-  launcher:{name:'Toast Launcher',cls:['toaster','gun'],kind:'proj',dmg:[12,18,28,44],sc:{ranged:.8,elem:.5},cd:[1.45,1.35,1.25,1.1],range:440,spd:620,aoe:70,crit:.05,critx:1.5,price:24,desc:'Toast rocket. Explodes in a crumb burst.'},
-  blaster:{name:'Butter Blaster',cls:['butter','gun'],kind:'proj',dmg:[5,8,12,18],sc:{ranged:1},cd:[.62,.58,.54,.48],range:380,spd:900,slick:.25,crit:.05,critx:1.8,price:18,desc:'Fast shots. Some leave a slippery slow patch.'},
-  coil:{name:'Rusty Coil',cls:['toaster','gadget'],kind:'chain',dmg:[6,10,15,24],sc:{elem:1,eng:.3},cd:[1.05,1,.95,.85],range:240,chains:[2,2,3,4],burn:[2,3,4,6],crit:.03,critx:1.5,price:20,desc:'Zaps the nearest foe and jumps to others. Burns.'},
-  lightbar:{name:'850HP Lightbar',cls:['gadget','toaster'],kind:'aura',dmg:[5,8,12,20],sc:{eng:1,elem:.5},cd:[2.1,2,1.9,1.7],range:150,stun:.45,crit:0,critx:1,price:22,desc:'Blinding flash around you. Damages and stuns.'},
+  knife:{name:'Butter Knife',cls:['cutlery','butter'],kind:'slash',melee:true,dmg:[6,10,16,26],sc:{melee:.8},cd:[.85,.8,.74,.66],range:135,arc:[100,112,124,140],crit:.18,critx:2,price:14,sfx:'swish',desc:'Buttery slash arc. Hits everything in the swing.'},
+  fork:{name:'Fork',cls:['cutlery'],kind:'jab',melee:true,dmg:[9,15,24,38],sc:{melee:1},cd:[1.2,1.15,1.05,.95],range:205,w:24,crit:.28,critx:2.3,price:18,sfx:'clink',desc:'Long triple-prong jab. Pierces a line. Big crits.'},
+  mitts:{name:'Oven Mitts',cls:['bruiser'],kind:'punch',melee:true,dmg:[10,17,27,42],sc:{melee:1.1},cd:[1,.95,.9,.82],range:130,shock:[55,65,78,95],kb:34,crit:.05,critx:1.5,price:16,sfx:'thud',desc:'Heavy punch. Shockwave knocks back everything nearby.'},
+  chomp:{name:'Chomp',cls:['bruiser','butter'],kind:'bite',melee:true,dmg:[20,30,44,66],sc:{melee:1.2},cd:[1.3,1.2,1.1,1],range:100,crit:.1,critx:2,heal:[1,1,2,3],price:20,sfx:'chomp',desc:'Toothy snap on one foe. Heals you on hit.'},
+  launcher:{name:'Toast Launcher',cls:['toaster','gun'],kind:'toast',dmg:[14,20,30,46],sc:{ranged:.8,elem:.5},cd:[1.45,1.35,1.25,1.1],range:440,spd:560,shards:[4,5,6,8],crit:.05,critx:1.5,price:24,sfx:'pop',desc:'Spinning toast slice. Pops into crumb shrapnel.'},
+  blaster:{name:'Butter Blaster',cls:['butter','gun'],kind:'stream',dmg:[5,8,11,16],sc:{ranged:.55},cd:[.3,.28,.26,.23],range:330,spd:620,slick:[.18,.22,.26,.32],crit:.04,critx:1.8,price:18,sfx:'squelch',desc:'Melted-butter stream. Leaves slick puddles that slow foes.'},
+  coil:{name:'Rusty Coil',cls:['toaster','gadget'],kind:'chain',dmg:[6,10,15,24],sc:{elem:1,eng:.3},cd:[1.05,1,.95,.85],range:240,chains:[2,2,3,4],burn:[2,3,4,6],crit:.03,critx:1.5,price:20,sfx:'zap',desc:'Red-hot coil arcs jump between foes. Burns.'},
+  lightbar:{name:'850HP Lightbar',cls:['gadget','toaster'],kind:'beam',dmg:[5,8,13,22],sc:{eng:1,elem:.5},cd:[2,1.9,1.8,1.6],range:230,sweep:[1.3,1.5,1.7,2],burn:[1,2,3,4],stun:.35,crit:0,critx:1,price:22,sfx:'hum',desc:'Sweeping light beam. Sears and stuns what it crosses.'},
 };
 const TIER_PRICE=[1,1.9,3.5,6.5];
 
