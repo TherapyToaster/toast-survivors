@@ -23,6 +23,7 @@ const CLASSES={
   bruiser:{name:'Bruiser',col:'#ff2d8a',desc:lv=>`+${lv} Armor, +${3*lv} Max HP, -${2*lv}% Speed`,apply:(s,lv)=>{s.armor+=lv;s.maxhp+=3*lv;s.speed-=2*lv}},
   gun:{name:'Gun',col:'#00f0ff',desc:lv=>`+${15*lv} Range`,apply:(s,lv)=>{s.range+=15*lv}},
   gadget:{name:'Gadget',col:'#9dff6a',desc:lv=>`+${lv} Engineering`,apply:(s,lv)=>{s.eng+=lv}},
+  glitch:{name:'Glitch',col:'#ff00c8',desc:lv=>`+${2*lv}% Dodge, +${2*lv}% Crit`,apply:(s,lv)=>{s.dodge+=2*lv;s.crit+=2*lv}},
 };
 
 // weapons: arrays are per tier I..IV. kind: thrust (melee line), proj (ranged), chain (zap), aura (pulse)
@@ -35,6 +36,15 @@ const WEAPONS={
   blaster:{name:'Butter Blaster',cls:['butter','gun'],kind:'stream',dmg:[5,8,11,16],sc:{ranged:.55},cd:[.3,.28,.26,.23],range:330,spd:620,slick:[.18,.22,.26,.32],crit:.04,critx:1.8,price:18,sfx:'squelch',desc:'Melted-butter stream. Leaves slick puddles that slow foes.'},
   coil:{name:'Rusty Coil',cls:['toaster','gadget'],kind:'chain',dmg:[6,10,15,24],sc:{elem:1,eng:.3},cd:[1.05,1,.95,.85],range:240,chains:[2,2,3,4],burn:[2,3,4,6],crit:.03,critx:1.5,price:20,sfx:'zap',desc:'Red-hot coil arcs jump between foes. Burns.'},
   lightbar:{name:'850HP Lightbar',cls:['gadget','toaster'],kind:'beam',dmg:[5,8,13,22],sc:{eng:1,elem:.5},cd:[2,1.9,1.8,1.6],range:230,sweep:[1.3,1.5,1.7,2],burn:[1,2,3,4],stun:.35,crit:0,critx:1,price:22,sfx:'hum',desc:'Sweeping light beam. Sears and stuns what it crosses.'},
+  // ---- v3 arsenal: persist = always-on (orbit / summon / tether); others fire on cooldown ----
+  cord:{name:'Extension Cord',cls:['gadget','glitch'],kind:'tether',persist:true,noRot:true,dmg:[6,8,11,15],sc:{eng:.5,elem:.2},cd:[.45,.42,.4,.36],range:250,links:[1,2,2,3],ramp:1,crit:.05,critx:1.5,price:20,sfx:'plug',desc:'Plugs into the nearest foe and holds it frozen while the current ramps up. More plugs each tier.'},
+  halo:{name:'Toast Halo',cls:['toaster','butter'],kind:'orbit',persist:true,noRot:true,dmg:[5,9,15,24],sc:{melee:.3,elem:.5},cd:[.55,.5,.45,.4],n:[2,3,4,5],orad:78,sr:13,spin:[2.4,2.7,3,3.4],kb:140,range:92,crit:.06,critx:1.6,price:22,sfx:'halo',desc:'Toast slices orbit you and clip anything that wanders close. More slices each tier.'},
+  alarm:{name:'Smoke Alarm',cls:['gadget'],kind:'pulse',noRot:true,dmg:[6,11,19,31],sc:{eng:.9},cd:[2.4,2.2,2,1.8],range:200,stun:[.35,.45,.55,.7],crit:.04,critx:1.5,price:20,sfx:'beep',desc:'BEEP BEEP BEEP. A shrieking ring rolls out from you, hurting and stunning everything it crosses.'},
+  skull:{name:'Skullz Familiar',cls:['glitch'],kind:'familiar',persist:true,noRot:true,dmg:[8,12,18,28],sc:{melee:.4,elem:.4},cd:[1,.9,.8,.7],range:300,n:[1,2,2,3],bounce:[0,0,1,2],crit:.1,critx:1.8,price:24,sfx:'blink',desc:'A chrome skull glitch-dashes through foes, then floats home. Tier III and up it hops on to the next victim.'},
+  cannon:{name:'No-Signal Cannon',cls:['glitch','gun'],kind:'glitchshot',dmg:[14,20,29,42],sc:{ranged:.8},cd:[1.35,1.3,1.2,1.1],range:400,spd:420,pierce:[2,3,4,6],crit:.08,critx:1.7,price:22,sfx:'glitch',desc:'Fires a glitch orb that blinks forward in jumps, punching through the crowd.'},
+  rctruck:{name:'RC Therapy Truck',cls:['bruiser','toaster'],kind:'rc',dmg:[16,24,35,52],sc:{elem:.5,eng:.4},cd:[3.2,3,2.8,2.5],range:430,spd:680,passes:[0,0,1,1],kb:760,crit:.05,critx:1.5,price:26,sfx:'honk',desc:'A pocket Therapy Toaster pickup charges through the lot and bowls everything over. Higher tiers come back for a second pass.'},
+  sauce:{name:'Hot Sauce Lobber',cls:['toaster','gun'],kind:'lob',dmg:[10,15,23,36],sc:{elem:.8,ranged:.3},cd:[1.9,1.8,1.65,1.5],range:400,rad:[56,62,70,80],pool:[48,56,66,78],dur:[3.5,4,4.5,5],crit:.05,critx:1.5,price:22,sfx:'glug',desc:'Lobs a bottle that shatters into a burning puddle. Everything standing in it keeps cooking.'},
+  jam:{name:'Jam Trap',cls:['butter','gadget'],kind:'mine',noRot:true,dmg:[16,24,36,56],sc:{eng:.8,elem:.2},cd:[2.4,2.2,2,1.8],range:320,max:[3,4,5,6],trig:34,rad:[70,78,88,100],heal:[0,0,1,2],life:14,crit:.04,critx:1.5,price:18,sfx:'plop',desc:'Drops sticky grape-jam mines. They arm, then burst and gum up whoever steps on them.'},
 };
 const TIER_PRICE=[1,1.9,3.5,6.5];
 

@@ -22,8 +22,9 @@ function render(){const g=cx2d;const now=performance.now(),rdt=Math.min(.05,(now
   if(R.decals)for(const d of R.decals){g.globalAlpha=Math.min(1,d.t/2)*(d.kind=='sear'?.5:.75);g.fillStyle=d.col;g.beginPath();for(const [bx,by,br] of d.blobs){g.moveTo(d.x+bx+br,d.y+by);g.arc(d.x+bx,d.y+by,br,0,7)}g.fill();
     if(d.kind=='splat'){g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.arc(d.x-d.r*.2,d.y-d.r*.15,d.r*.12,0,7);g.fill()}}g.globalAlpha=1;
   // zones: glossy butter puddles
-  for(const z of R.zones){const a=Math.min(1,z.t)*(z.k=='slow'?.65:.55);g.globalAlpha=a;g.fillStyle=z.k=='slow'?'#e9c64a':'#ffe27a';g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.66,0,0,7);g.fill();
+  for(const z of R.zones){if(z.k=='sauce'){drawSauce(z);continue}const a=Math.min(1,z.t)*(z.k=='slow'?.65:.55);g.globalAlpha=a;g.fillStyle=z.k=='slow'?'#e9c64a':'#ffe27a';g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.66,0,0,7);g.fill();
     g.fillStyle='#fff6c8';g.globalAlpha=a*.7;g.beginPath();g.ellipse(z.x-z.r*.3,z.y-z.r*.2,z.r*.28,z.r*.12,-.3,0,7);g.fill();g.globalAlpha=1}
+  drawGround2();
   for(const t of R.tele){const el=ENEMIES[t.type].elite;g.strokeStyle=el?'#ff00c8':'#ff2045';g.lineWidth=3;const s=10+(1-t.t)*6;g.beginPath();g.moveTo(t.x-s,t.y-s);g.lineTo(t.x+s,t.y+s);g.moveTo(t.x+s,t.y-s);g.lineTo(t.x-s,t.y+s);g.stroke();if(q.glow)glow(t.x,t.y,22,el?'#ff00c8':'#ff2045',.4)}
   drawPickups();
   // units, depth-sorted by y so overlaps read right
@@ -91,7 +92,7 @@ let BEAM=null;function beamSpr(){if(BEAM)return BEAM;const c=mk(256,64),g=c.getC
 function drawJaws(x,y,open,s,col){const g=cx2d;g.save();g.translate(x,y);g.scale(s,s);
   for(const dir of[-1,1]){const oy=dir*open*14;g.fillStyle='#05070d';g.beginPath();g.ellipse(0,oy+dir*6,22,10,0,0,7);g.fill();g.fillStyle=col;g.beginPath();g.ellipse(0,oy+dir*6,20,8,0,0,7);g.fill();
     g.fillStyle='#fff';for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*5.5-2.6,oy);g.lineTo(i*5.5,oy-dir*8);g.lineTo(i*5.5+2.6,oy);g.fill()}}g.restore()}
-function drawWeapon(w){const g=cx2d,d=WEAPONS[w.id],T=w.tier,k=TIER_SCALE[T],a=w.atk,q=Q();const ic=SPR.w[w.id];
+function drawWeapon(w){const g=cx2d,d=WEAPONS[w.id],T=w.tier,k=TIER_SCALE[T],a=w.atk,q=Q();const ic=SPR.w[w.id];drawW2(w,d,T,k,a,q);
   if(T>0&&q.glow)glow(w.hx,w.hy,(16+6*T)*k,TIER_GLOW[T],.18+.1*T);
   if(d.kind=='chain')glow(w.hx,w.hy,(20+6*T)*k,'#ff5a00',(a?.75:.35+.15*Math.sin(G.t*8))+.05*T);
   if(d.kind=='beam'&&a&&a.kind=='beam'){const g2=g;g2.save();g2.translate(w.hx,w.hy);g2.rotate(a.cur);g2.globalCompositeOperation='lighter';g2.globalAlpha=Math.min(1,(1-a.t/a.dur)*4)*(.75+.1*T);
@@ -100,12 +101,13 @@ function drawWeapon(w){const g=cx2d,d=WEAPONS[w.id],T=w.tier,k=TIER_SCALE[T],a=w
   if(d.kind=='punch'&&a&&a.kind=='punch'){g.globalAlpha=.25;for(let i=1;i<=2;i++){const tx=w.hx-(a.tx-a.sx)*.12*i,ty=w.hy-(a.ty-a.sy)*.12*i;g.drawImage(ic,tx-20*k,ty-20*k,40*k,40*k)}g.globalAlpha=1}
   const diag=d.kind=='slash'||d.kind=='jab';let sz=(d.kind=='beam'?40:34)*k;if(a&&(a.kind=='punch'))sz*=1.35;if(a&&a.kind=='recoil')sz*=1-.12*Math.sin(a.t/a.dur*Math.PI);
   g.save();g.translate(w.hx,w.hy);
-  if(d.kind=='beam'){g.rotate(a&&a.kind=='beam'?a.cur:0);}else if(diag)g.rotate(w.ang+.78);else{g.rotate(w.ang);if(Math.cos(w.ang)<0)g.scale(1,-1)}
+  if(d.kind=='beam'){g.rotate(a&&a.kind=='beam'?a.cur:0);}else if(diag)g.rotate(w.ang+.78);else if(!d.noRot){g.rotate(w.ang);if(Math.cos(w.ang)<0)g.scale(1,-1)}
   if(d.kind=='chain'&&a)g.translate(rr(-1.5,1.5),rr(-1.5,1.5));
   g.drawImage(ic,-sz/2,-sz/2,sz,sz);g.restore();
   if(T>0){g.fillStyle='#05070d';g.fillRect(w.hx-8,w.hy+sz/2-1,16,5);g.fillStyle=TIER_COL[T];for(let i=0;i<T;i++)g.fillRect(w.hx-7+i*5,w.hy+sz/2,4,3)}}
 function drawPB(){const g=cx2d,q=Q();
   for(const b of R.pb){
+    if(b.cust){drawPB2(b);continue}
     if(b.k=='toast'){const k=TIER_SCALE[b.tier||0];if(q.glow)glow(b.x,b.y,22*k,'#ff9a3c',.45);g.save();g.translate(b.x,b.y);g.rotate(b.rot);const s=b.r;
       g.fillStyle='#05070d';g.beginPath();g.roundRect(-s-2,-s-2,s*2+4,s*2+4,4);g.fill();g.fillStyle='#c8862a';g.beginPath();g.roundRect(-s,-s,s*2,s*2,3);g.fill();g.fillStyle='#f3c56c';g.fillRect(-s+3,-s+3,s*2-6,s*2-6);
       if(b.tier==3){g.fillStyle='#3a2410';g.fillRect(-s+3,-s+3,s*2-6,3)}g.restore()}
@@ -134,7 +136,7 @@ function drawFx(){const g=cx2d,q=Q();g.lineCap='round';g.lineJoin='round';
     case'snap':{drawJaws(f.x,f.y,0,f.s*(1+(1-al)*.4),f.col);break}
     case'bolt':{const j=10+f.tier*2;if(q.glow){g.globalCompositeOperation='lighter';g.strokeStyle='#ff5a00';g.globalAlpha=al*.45;g.lineWidth=f.w*4;boltPath(f,j*.5);g.stroke();g.globalCompositeOperation='source-over'}
       g.globalAlpha=al;g.strokeStyle='#ff7a1a';g.lineWidth=f.w;boltPath(f,j);g.stroke();g.strokeStyle='#fff3c4';g.lineWidth=Math.max(1,f.w*.4);boltPath(f,j*.6);g.stroke();break}
-    }}
+    default:drawFx2(f,al,q)}}
   g.globalAlpha=1;g.lineCap='butt'}
 function drawTexts(){const g=cx2d;g.textAlign='center';g.lineJoin='round';
   for(const t of R.texts){const age=.8-t.t,sc=t.crit?(age<.12?1.8-age/.12*.8:1):(age<.08?1.25-age/.08*.25:1);g.globalAlpha=Math.min(1,t.t*2.5);

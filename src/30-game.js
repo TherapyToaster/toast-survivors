@@ -47,7 +47,7 @@ function startWave(n){
   R.eliteDue=R.eliteWaves.includes(n)?2.5:-1;
   if(R.boss){spawnEnemy('tt',WORLD_W/2,140);if(BURN[R.burn].two)spawnEnemy('glitchboss',WORLD_W/2,WORLD_H-140);sfx('horn');banner('WAVE '+n+' — THE THERAPY TOASTER',3)}
   else banner('WAVE '+n,1.6);
-  G.state='play';sfx('wave');G.trans=.55;sfx('trans');
+  resetW2();G.state='play';sfx('wave');G.trans=.55;sfx('trans');
 }
 let BAN={t:0,txt:''};function banner(txt,t){BAN={txt,t,max:t}}
 function endWave(){

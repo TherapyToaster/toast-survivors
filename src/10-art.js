@@ -121,8 +121,49 @@ function weaponIcon(id){return spr(g=>{g.translate(32,32);g.lineCap='round';
     olFill(g,()=>{g.beginPath();g.roundRect(-28,-8,56,16,5)},'#1c1f26');
     for(let i=0;i<6;i++){g.fillStyle=i%2?'#FFD400':'#fffbe6';g.beginPath();g.roundRect(-25+i*8.6,-5,7,10,2);g.fill()}
     g.fillStyle='rgba(255,212,0,.35)';g.beginPath();g.moveTo(-26,8);g.lineTo(26,8);g.lineTo(32,24);g.lineTo(-32,24);g.fill();
-    g.fillStyle='#FFD400';g.font='bold 7px monospace';g.fillText('850HP',-12,-11);break;}
+    g.fillStyle='#FFD400';g.font='bold 7px monospace';g.fillText('850HP',-12,-11);break;
+  default:weaponIcon2(g,id)}
 },64,64)}
+// v3 icons: cord, halo, alarm, skull, cannon, rctruck, sauce, jam
+function weaponIcon2(g,id){
+  switch(id){
+  case'cord':{const P=()=>{g.beginPath();g.moveTo(-26,16);g.bezierCurveTo(-32,-10,-8,-28,-1,-8);g.bezierCurveTo(6,12,24,8,20,-10)};
+    g.strokeStyle='#05070d';g.lineWidth=10;P();g.stroke();g.strokeStyle='#ff9a1a';g.lineWidth=6;P();g.stroke();g.strokeStyle='#FFD400';g.lineWidth=1.8;g.setLineDash([4,6]);P();g.stroke();g.setLineDash([]);
+    olFill(g,()=>{g.beginPath();g.roundRect(12,-30,18,14,3)},'#d7dbe3',undefined,3);g.fillStyle='#fff';g.fillRect(16,-37,3,8);g.fillRect(24,-37,3,8);g.fillStyle='#05070d';g.fillRect(14,-26,14,2);
+    g.fillStyle='#00f0ff';g.fillRect(28,-34,4,2);g.fillStyle='#ff00c8';g.fillRect(8,-34,4,2);break}
+  case'halo':
+    g.strokeStyle='#05070d';g.lineWidth=7;g.beginPath();g.ellipse(0,-20,17,6,0,0,7);g.stroke();g.strokeStyle='#FFD400';g.lineWidth=3.5;g.beginPath();g.ellipse(0,-20,17,6,0,0,7);g.stroke();
+    olFill(g,()=>{g.beginPath();g.roundRect(-15,-10,30,30,7);g.arc(-8,-10,8,0,7);g.arc(8,-10,8,0,7)},'#c8862a');
+    g.fillStyle='#f3c56c';g.beginPath();g.roundRect(-11,-6,22,22,4);g.fill();g.fillStyle='#fff3c4';g.fillRect(-8,-3,8,3);g.fillStyle='#ffe27a';g.fillRect(-4,3,9,6);break;
+  case'alarm':
+    olFill(g,()=>{g.beginPath();g.arc(0,0,23,0,7)},'#f2f2ee');g.strokeStyle='#FFD400';g.lineWidth=3;g.beginPath();g.arc(0,0,19,0,7);g.stroke();
+    g.fillStyle='#d7dbe3';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.fillStyle='#05070d';for(let i=0;i<3;i++){g.fillRect(-7,-5+i*5,14,2)}
+    g.fillStyle='#ff2045';g.beginPath();g.arc(15,-15,3.5,0,7);g.fill();g.fillStyle='#fff';g.fillRect(14,-16,2,2);
+    g.strokeStyle='#05070d';g.lineWidth=2;g.font='bold 6px monospace';g.fillStyle='#05070d';g.fillText('TEST',-8,20);break;
+  case'skull':g.translate(-32,-32);skull(g,'chrome');g.fillStyle='#ff00c8';g.fillRect(4,28,14,2);g.fillRect(46,40,12,2);g.fillStyle='#00f0ff';g.fillRect(48,22,12,2);g.fillRect(6,40,12,2);break;
+  case'cannon':
+    olFill(g,()=>{g.beginPath();g.roundRect(-26,-11,38,24,5)},'#1c1f26');
+    const cols=['#fff','#FFD400','#00f0ff','#9dff6a','#ff00c8','#ff0040'];cols.forEach((c,i)=>{g.fillStyle=c;g.fillRect(-23+i*5.6,-8,5,13)});g.fillStyle='#05070d';g.fillRect(-23,6,32,4);g.fillStyle='#FFD400';g.font='bold 5px monospace';g.fillText('NO SIGNAL',-21,10);
+    olFill(g,()=>{g.beginPath();g.roundRect(10,-7,17,14,3)},'#2a2e36',undefined,3);g.fillStyle='#ff00c8';g.fillRect(23,-6,6,12);g.fillStyle='#00f0ff';g.fillRect(27,-5,5,10);
+    olFill(g,()=>{g.beginPath();g.roundRect(-18,12,9,14,2)},'#2a2e36',undefined,3);break;
+  case'rctruck':
+    olFill(g,()=>{g.beginPath();g.moveTo(-28,10);g.lineTo(-28,-2);g.lineTo(-8,-15);g.lineTo(22,-7);g.lineTo(29,2);g.lineTo(29,10);g.closePath()},'#d7dbe3');
+    g.fillStyle='#8f9aa6';g.beginPath();g.moveTo(-6,-12);g.lineTo(18,-6);g.lineTo(18,-1);g.lineTo(-6,-1);g.fill();g.fillStyle='#05070d';g.beginPath();g.moveTo(-4,-10);g.lineTo(15,-5);g.lineTo(15,-2);g.lineTo(-4,-2);g.fill();
+    g.fillStyle='#f3c56c';g.fillRect(-26,-6,7,6);g.fillRect(-18,-8,7,8);g.fillStyle='#fff';g.fillRect(-24,-5,3,2);g.fillStyle='#FFD400';g.fillRect(22,3,6,3);
+    for(const x of[-17,16]){olFill(g,()=>{g.beginPath();g.arc(x,11,7,0,7)},'#05070d',undefined,2);g.fillStyle='#8f9aa6';g.beginPath();g.arc(x,11,3,0,7);g.fill()}
+    g.fillStyle='#FFD400';g.fillRect(-28,10,6,2);g.fillStyle='#00f0ff';g.fillRect(-30,-4,3,2);break;
+  case'sauce':
+    olFill(g,()=>{g.beginPath();g.roundRect(-10,-8,20,32,7)},'#ff5a00');
+    olFill(g,()=>{g.beginPath();g.roundRect(-5,-22,10,16,2)},'#e8e0c8',undefined,3);olFill(g,()=>{g.beginPath();g.roundRect(-7,-30,14,9,2)},'#FFD400',undefined,3);
+    g.fillStyle='#fff3c4';g.fillRect(-8,2,16,13);g.fillStyle='#05070d';g.font='bold 8px monospace';g.fillText('HOT',-8,12);
+    g.fillStyle='#ff9a3c';g.fillRect(-7,-4,3,6);g.fillStyle='#ffb627';g.beginPath();g.moveTo(10,10);g.lineTo(18,0);g.lineTo(14,12);g.fill();g.fillStyle='#fff3c4';g.beginPath();g.moveTo(24,6);g.lineTo(28,-2);g.lineTo(26,8);g.fill();break;
+  case'jam':
+    olFill(g,()=>{g.beginPath();g.roundRect(-17,-10,34,30,7)},'#8a2f78');
+    g.fillStyle='#b54e8c';g.beginPath();g.roundRect(-14,-6,28,24,5);g.fill();g.fillStyle='#e7a1ff';g.fillRect(-12,-4,5,12);
+    olFill(g,()=>{g.beginPath();g.roundRect(-19,-20,38,11,3)},'#FFD400',undefined,3);g.fillStyle='#05070d';for(let i=0;i<5;i++)g.fillRect(-15+i*7,-17,3,5);
+    g.fillStyle='#f2ecd6';g.fillRect(-10,4,20,10);g.fillStyle='#05070d';g.font='bold 7px monospace';g.fillText('JAM',-8,12);
+    g.fillStyle='#fff';g.fillRect(8,-6,3,3);g.fillStyle='#ff00c8';g.fillRect(-19,22,5,3);break;
+  }}
 function itemIcon(id){return outlined(spr(g=>{g.scale(1.75,1.75);g.translate(18.3,18.3);
   const C={ovenmitt:'#ff2d8a',spring:'#d7dbe3',goldtoast:'#FFD400',cord:'#333',couch:'#b54e8c',tray:'#c8862a',hotsauce:'#ff2045',crt:'#555',alarm:'#eee',jam:'#b54e8c',glitch:'#00f0ff',sourdough:'#e0c894'}[id]||'#fff';
   g.fillStyle=C;
@@ -176,6 +217,7 @@ function buildSprites(){
   SPR.antenna=spr(antennaSkull);SPR.bomber=[0,1].map(f=>spr(g=>butterBomber(g,f)));
   SPR.quartz=spr(g=>skull(g,'king'));SPR.glitchboss=spr(glitchBoss);
   SPR.w={};for(const k in WEAPONS)SPR.w[k]=weaponIcon(k);
+  FAMT={c:tinted(SPR.chrome,'#00f0ff'),m:tinted(SPR.chrome,'#ff00c8'),g:tinted(SPR.chrome,'#FFD400')};for(const c of['#ff9a3c','#00f0ff','#FFD400','#ff00c8','#ff7a1a','#ff5a00','#ffe27a'])glowSpr(c); // warm caches so no first-use hitch
   SPR.i={};for(const k in ITEMS)SPR.i[k]=itemIcon(k);
   SPR.st={};for(const k of STATS)SPR.st[k]=statIcon(k);
   // data-URL cache so shop re-renders don't re-encode canvases

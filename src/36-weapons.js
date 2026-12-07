@@ -11,7 +11,7 @@ function wHome(w,i,n){const p=R.p,a=i/n*6.283-1.9+Math.sin(G.t*1.3+i)*.06,rad=p.
 function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;return d}
 function hitW(w,e,extra){const h=weaponDamage(w);hitEnemy(e,Math.max(1,Math.round(h.v*(extra||1))),h.crit,null);return h}
 
-function updateWeapons(dt){const p=R.p,n=R.weapons.length,am=aspdMul();
+function updateWeapons(dt){const p=R.p,n=R.weapons.length,am=aspdMul();tickZones2(dt);
   R.weapons.forEach((w,i)=>{const d=WEAPONS[w.id],T=w.tier;const [hx,hy]=wHome(w,i,n);
     if(w.hx===undefined){w.hx=hx;w.hy=hy}
     // hover easing; during an attack the weapon travels instead
@@ -20,10 +20,12 @@ function updateWeapons(dt){const p=R.p,n=R.weapons.length,am=aspdMul();
     if(!w.atk){w.hx+=(hx-w.hx)*Math.min(1,dt*14);w.hy+=(hy-w.hy)*Math.min(1,dt*14)}
     w.ax=w.hx;w.ay=w.hy; // legacy fields (UI)
     if(T==3&&Math.random()<dt*10)addFx({k:'ember',x:w.hx+rr(-8,8),y:w.hy+rr(-6,6),vx:rr(-20,20),vy:-rr(30,70),t:rr(.4,.8),col:pick(['#ff4a1c','#ffb627','#ff7a1a']),s:rr(2,3.5)});
+    if(d.persist){persistStep(w,d,i,dt);return}
+    if(d.kind=='mine')tickMines(w,d,dt);
     w.cd-=dt*am;const range=wRange(d);
     const tgt=nearest(p.x,p.y,range);
     if(tgt&&!w.atk)w.ang=Math.atan2(tgt.y-w.hy,tgt.x-w.hx);
-    if(w.cd>0||!tgt||w.atk)return;
+    if(w.cd>0||!tgt||w.atk||weaponBusy(w,d))return;
     w.cd=d.cd[T];startAttack(w,d,tgt,range)})}
 
 function startAttack(w,d,tgt,range){const p=R.p,T=w.tier,k=TIER_SCALE[T];const ang=Math.atan2(tgt.y-p.y,tgt.x-p.x);w.ang=ang;sfx(d.sfx);
@@ -53,7 +55,7 @@ function startAttack(w,d,tgt,range){const p=R.p,T=w.tier,k=TIER_SCALE[T];const a
       cur.burn=Math.max(cur.burn,d.burn[T]+R.s.elem*.5);cur.burnT=3;hitW(w,cur,c?.85:1);spark(cur.x,cur.y,'#ff9a3c',3,150,.3,2.5);from=cur;cur=nearest(cur.x,cur.y,180+20*T,seen)}
     w.atk={kind:'buzz',t:0,dur:.18};break}
   case'beam':{const sw=d.sweep[T],dir=(w.flip=!w.flip)?1:-1;w.atk={kind:'beam',t:0,dur:.55,a0:ang-dir*sw/2,a1:ang+dir*sw/2,len:range,hitset:new Set(),cur:ang-dir*sw/2};break}
-  }}
+  default:startAttack2(w,d,tgt,range,ang)}}
 
 function stepAttack(w,d,a,dt){const p=R.p,T=w.tier,k=TIER_SCALE[T];const u=a.t/a.dur;
   switch(a.kind){
@@ -70,10 +72,10 @@ function stepAttack(w,d,a,dt){const p=R.p,T=w.tier,k=TIER_SCALE[T];const u=a.t/a
     query(p.x,p.y,a.len+40,e=>{if(e.dead||a.hitset.has(e))return;const dd=Math.sqrt(dist2(e.x,e.y,p.x,p.y));if(dd>a.len+e.r)return;
       if(Math.abs(angDiff(Math.atan2(e.y-p.y,e.x-p.x),mid))<=half+e.r/Math.max(dd,1)){a.hitset.add(e);hitW(w,e);e.burn=Math.max(e.burn,d.burn[T]+R.s.elem*.3);e.burnT=2.5;if(!e.d.boss)e.stun=Math.max(e.stun,d.stun);
         decal(e.x,e.y+e.r*.6,10+4*T,'#3a2410','sear');spark(e.x,e.y,'#FFD400',2,120,.3,2)}});break}
-  }}
+  default:stepAttack2(w,d,a,dt,u)}}
 
 // projectiles (player): spinning toast pops into crumb shrapnel; butter blobs leave slick puddles
-function updatePB(dt){for(let i=R.pb.length-1;i>=0;i--){const b=R.pb[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.rot!==undefined)b.rot+=dt*14;let hit=null;
+function updatePB(dt){for(let i=R.pb.length-1;i>=0;i--){const b=R.pb[i];if(b.cust){if(stepPB2(b,dt))R.pb.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.rot!==undefined)b.rot+=dt*14;let hit=null;
   query(b.x,b.y,b.r+40,e=>{if(!hit&&!e.dead&&e!==b.skip&&dist2(b.x,b.y,e.x,e.y)<(b.r+e.r)*(b.r+e.r))hit=e});
   const out=b.x<0||b.y<0||b.x>WORLD_W||b.y>WORLD_H;
   if(hit||b.life<=0||out){
