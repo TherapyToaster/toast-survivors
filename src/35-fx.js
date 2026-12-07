@@ -24,8 +24,9 @@ function hitStop(t){if(!SET.shake||G.t-lastHS<.35)return;lastHS=G.t;G.hitstop=Ma
 
 // ---- cached glow sprites (radial gradient, drawn additively) ----
 const GLOW={};
-function glowSpr(col){let c=GLOW[col];if(c)return c;c=mk(64,64);const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
-  gr.addColorStop(0,col);gr.addColorStop(.35,col+'88');gr.addColorStop(1,col+'00');g.fillStyle=gr;g.fillRect(0,0,64,64);return GLOW[col]=c}
+function glowSpr(col){let c=GLOW[col];if(c)return c;const key=col;if(col.length==4)col='#'+col[1]+col[1]+col[2]+col[2]+col[3]+col[3]; // '#fff' + '88' is not a colour
+  c=mk(64,64);const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,col);gr.addColorStop(.35,col+'88');gr.addColorStop(1,col+'00');g.fillStyle=gr;g.fillRect(0,0,64,64);return GLOW[key]=c}
 function glow(x,y,r,col,a=1){if(!Q().glow&&r<60)return;const g=cx2d;g.globalCompositeOperation='lighter';g.globalAlpha=a;g.drawImage(glowSpr(col),x-r,y-r,r*2,r*2);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 
 // ---- white silhouettes for hit flash (cache per source canvas / atlas cell) ----
