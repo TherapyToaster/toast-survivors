@@ -68,7 +68,7 @@ UI.over=()=>{const won=R.won,ch=R.ch;
    <div class="wrow">${R.weapons.map(w=>`<div class="wslot" style="--c:${TIER_COL[w.tier]}"><img src="${iconURL(SPR.w[w.id])}"><span>${['I','II','III','IV'][w.tier]}</span></div>`).join('')}</div>${R.newBest?'<div class="newbest">NEW BEST RUN</div>':''}</div>
    <div class="row"><button class="btn big" data-act="retry">RUN IT BACK</button><button class="btn" data-act="title">TITLE</button></div>`,'scr over')};
 UI.pause=on=>{G.paused=on;const el=document.getElementById('pausemenu');if(!on){el.style.display='none';return}
-  el.style.display='flex';el.innerHTML=`<div class="glitch mid" data-t="PAUSED">PAUSED</div><div class="small">Wave ${R.wave} · ${Math.ceil(R.t)}s left</div>
+  el.style.display='flex';el.innerHTML=`<div class="glitch mid" data-t="PAUSED">PAUSED</div><div class="small">Wave ${R.wave} · ${R.boss?'BOSS WAVE':Math.max(0,Math.ceil(R.t))+'s left'}</div>
   <button class="btn big" data-act="resume">RESUME</button><button class="btn" data-act="snd">SOUND: ${AU.on?'ON':'OFF'}</button><button class="btn" data-act="mus">MUSIC: ${AU.music?'ON':'OFF'}</button><button class="btn" data-act="qual">QUALITY: ${SET.quality.toUpperCase()}${SET.quality=='auto'?' ('+Q().name+')':''}</button><button class="btn" data-act="shk">SHAKE + HIT-STOP: ${SET.shake?'ON':'OFF'}</button><button class="btn" data-act="quit">QUIT RUN</button>`};
 function wmenu(i){const w=R.weapons[i],el=document.getElementById('wmenu');const dup=w.tier<3&&R.weapons.some((x,k)=>k!=i&&x.id==w.id&&x.tier==w.tier);const v=Math.max(1,Math.floor(priceOf({w:true,id:w.id,tier:w.tier})*.25));
   el.innerHTML=`<div class="wm"><b>${TIER_NAME[w.tier]} ${esc(WEAPONS[w.id].name)}</b><div class="small">${esc(WEAPONS[w.id].desc)}</div>${dup?`<button class="btn" data-act="merge" data-id="${i}">MERGE → ${TIER_NAME[w.tier+1]}</button>`:''}<button class="btn" data-act="recycle" data-id="${i}">RECYCLE ◆ ${v}</button><button class="chip" data-act="wclose">CLOSE</button></div>`}
@@ -83,7 +83,7 @@ function onUI(ev){const b=ev.target.closest('[data-act]');if(!b)return;auInit();
   case'reroll':if(R.freeRoll){R.freeRoll=false;for(let i=0;i<4;i++)if(!R.locks[i])R.offers[i]=rollOffer();sfx('buy')}else reroll();UI.shop();break;
   case'next':nextWave();ui('');break;
   case'wsel':wmenu(+id);break;case'wclose':document.getElementById('wmenu').innerHTML='';break;
-  case'merge':mergeWeapon(+id);UI.shop();break;case'recycle':{const v=recycleWeapon(+id);if(v)UI.toast('Recycled for ◆ '+v);UI.shop();break}
+  case'merge':mergeWeapon(+id);UI.shop();break;case'recycle':{const v=recycleWeapon(+id);if(v)UI.toast('Recycled for ◆ '+v);else UI.toast('Keep at least one weapon');UI.shop();break}
   case'up':takeUpgrade(R.lvOffers[+id]);if(R.pending>0){R.lvOffers=rollUpgrades();R.lvRerollN=0;UI.lvDraw()}else openShop();break;
   case'lvreroll':{const c=rerollCost(R.lvRerollN);if(R.crumbs>=c){R.crumbs-=c;R.lvRerollN++;R.lvOffers=rollUpgrades();UI.lvDraw()}else sfx('no');break}
   case'pause':if(G.state=='play')UI.pause(true);break;

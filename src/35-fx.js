@@ -5,7 +5,8 @@
 // glows are prerendered gradients drawn with 'lighter'.
 // ===================================================================
 const SET_KEY='toast-survivors-settings';
-const SET=Object.assign({quality:'auto',shake:true},(()=>{try{return JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(e){return {}}})());
+const SET=Object.assign({quality:'auto',shake:true},(()=>{try{const v=JSON.parse(localStorage.getItem(SET_KEY));return (v&&typeof v=='object'&&!Array.isArray(v))?v:{}}catch(e){return {}}})());
+if(!['auto','high','low'].includes(SET.quality))SET.quality='auto';SET.shake=!!SET.shake;
 function saveSet(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}}
 const QP={high:{name:'high',maxFx:420,maxTexts:70,glow:true,amb:46,decals:40,vignette:true,shards:1},
           low:{name:'low',maxFx:160,maxTexts:40,glow:false,amb:12,decals:14,vignette:true,shards:.5}};
