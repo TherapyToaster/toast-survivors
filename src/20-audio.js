@@ -2,7 +2,7 @@
 // AUDIO — procedural WebAudio only (no files). Bass loop from Final Bite.
 // ===================================================================
 const AU={ctx:null,master:null,on:true,music:true,last:{},mus:null,step:0,next:0};
-function auInit(){if(AU.ctx)return;try{AU.ctx=new (window.AudioContext||window.webkitAudioContext)();AU.master=AU.ctx.createGain();AU.master.gain.value=.35;AU.master.connect(AU.ctx.destination)}catch(e){AU.ctx=null}}
+function auInit(){if(AU.ctx){if(AU.ctx.state=='suspended'||AU.ctx.state=='interrupted'){try{AU.ctx.resume().catch(()=>{})}catch(e){}}return}try{AU.ctx=new (window.AudioContext||window.webkitAudioContext)();AU.master=AU.ctx.createGain();AU.master.gain.value=.35;AU.master.connect(AU.ctx.destination)}catch(e){AU.ctx=null}}
 function tone(f,d,type='square',v=.2,slide=0,delay=0){const c=AU.ctx;if(!c||!AU.on)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+d+.02)}
 function noise(d,v=.2,hp=800,delay=0,type='highpass',sweep=0){const c=AU.ctx;if(!c||!AU.on)return;const t=c.currentTime+delay,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);

@@ -8,7 +8,7 @@ const stick={on:false,id:null,ox:0,oy:0,x:0,y:0};
 let cv,cx2d,camX=0,camY=0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist2=(ax,ay,bx,by)=>(ax-bx)*(ax-bx)+(ay-by)*(ay-by), rr=(a,b)=>a+Math.random()*(b-a), pick=a=>a[(Math.random()*a.length)|0];
 const SAVE_KEY='toast-survivors-v1';
-function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){return {}}}
+function loadSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));return (v&&typeof v=='object'&&!Array.isArray(v))?v:{}}catch(e){return {}}}
 function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s))}catch(e){}}
 
 // ---------- run setup ----------
@@ -107,7 +107,7 @@ function spawnEnemy(type,x,y){const d=ENEMIES[type],ws=d.boss?0:waveScale(),b=BU
   const hp=(d.hp+d.hpw*ws)*b.hp*(d.boss?(R.run.len==10?.8:1):1);
   const e={type,d,x,y,r:d.r,hp,maxhp:hp,dmg:Math.round((d.dmg+d.dmgw*ws)*b.dmg*10)/10,spd:d.spd*(1+Math.min(.3,ws*.01)),st:'go',stT:rr(.5,1.5),cd:rr(1,2.5),kx:0,ky:0,stun:0,burn:0,burnT:0,burnTick:0,flash:0,f:0,dx:0,dy:0,slow:0,cyc:0,id:Math.random()};
   R.enemies.push(e);return e}
-function queueSpawn(type,x,y){R.tele.push({type,x,y,t:.9})}
+function queueSpawn(type,x,y){R.tele.push({type,x:clamp(x,30,WORLD_W-30),y:clamp(y,30,WORLD_H-30),t:.9})}
 function spawnPoint(minD=220){for(let i=0;i<20;i++){const x=rr(60,WORLD_W-60),y=rr(60,WORLD_H-60);if(dist2(x,y,R.p.x,R.p.y)>minD*minD)return [x,y]}return [60,60]}
 function spawnTick(dt){
   R.spawnT-=dt;const ew=effWave();
@@ -150,7 +150,7 @@ function playerHit(dmg,src){const p=R.p;if(p.iframe>0||G.god||G.state!='play')re
 function gameOver(won){if(R.over)return;R.over=true;R.won=won;sfx(won?'win':'lose');
   const s=loadSave();const score=(won?1000:0)+R.wave*10+R.burn;const prev=s.best?((s.best.won?1000:0)+s.best.wave*10+s.best.burn):-1;
   R.newBest=score>prev;if(R.newBest)s.best={wave:R.wave,won,burn:R.burn,len:R.len,char:R.char,kills:R.kills,level:R.level,date:new Date().toISOString().slice(0,10)};
-  s.runs=(s.runs||0)+1;writeSave(s);G.state='over';UI.over()}
+  s.runs=(+s.runs||0)+1;writeSave(s);G.state='over';UI.over()}
 
 // spatial hash
 const GRID=80;let grid=new Map();
@@ -163,7 +163,7 @@ function eShoot(e,ang,spd,dmg,k='bolt',r=7){R.eb.push({x:e.x,y:e.y,vx:Math.cos(a
 function updateEnemies(dt){const p=R.p;
   for(const e of R.enemies){if(e.dead)continue;e.f+=dt;e.flash=Math.max(0,e.flash-dt);
     if(e.burn>0){e.burnT-=dt;e.burnTick-=dt;if(e.burnTick<=0){e.burnTick=.5;hitEnemy(e,Math.max(1,Math.round(e.burn*.5)),false)}if(e.burnT<=0)e.burn=0;if(e.dead)continue}
-    e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=.85;e.ky*=.85;
+    e.x=clamp(e.x+e.kx*dt,e.r,WORLD_W-e.r);e.y=clamp(e.y+e.ky*dt,e.r,WORLD_H-e.r);e.kx*=.85;e.ky*=.85;
     if(e.stun>0){e.stun-=dt;continue}
     const dx=p.x-e.x,dy=p.y-e.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;let slow=1;
     for(const z of R.zones)if(z.k=='pslow'&&dist2(z.x,z.y,e.x,e.y)<z.r*z.r)slow=Math.min(slow,z.slow||.55);
