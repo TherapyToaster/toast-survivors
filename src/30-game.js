@@ -8,7 +8,10 @@ const stick={on:false,id:null,ox:0,oy:0,x:0,y:0};
 let cv,cx2d,camX=0,camY=0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist2=(ax,ay,bx,by)=>(ax-bx)*(ax-bx)+(ay-by)*(ay-by), rr=(a,b)=>a+Math.random()*(b-a), pick=a=>a[(Math.random()*a.length)|0];
 const SAVE_KEY='toast-survivors-v1';
-function loadSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));return (v&&typeof v=='object'&&!Array.isArray(v))?v:{}}catch(e){return {}}}
+function loadSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));if(!(v&&typeof v=='object'&&!Array.isArray(v)))return {};
+  const b=v.best;if(b!==undefined&&!(b&&typeof b=='object'&&CHARS[b.char]&&Number.isFinite(+b.wave)))delete v.best; // corrupt best run: drop it rather than show a blank entry
+  else if(b){b.wave=+b.wave||0;b.burn=+b.burn||0;b.len=+b.len||10}
+  return v}catch(e){return {}}}
 function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s))}catch(e){}}
 
 // ---------- run setup ----------

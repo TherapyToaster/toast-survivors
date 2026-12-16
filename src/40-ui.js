@@ -4,8 +4,9 @@
 const UI={};let uiEl,toastEl,selChar='fatcoty',selBurn=0,selLen=10;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function artDiv(a,size,extra=''){return `<div class="art ${extra}" style="--w:${size}px;width:${size}px;height:${size}px;background-image:url('${a.f}');background-size:${size*a.n}px ${size}px;animation-duration:${a.n*.12}s" title="${esc(a.t)} — ${esc(a.by)}"></div>`}
-function ui(html,cls=''){uiEl.className=cls;uiEl.innerHTML=html;document.getElementById('pausebtn').style.display=(G.state=='play')?'block':'none'}
-UI.toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(UI._tt);UI._tt=setTimeout(()=>toastEl.classList.remove('on'),1400)};
+function ui(html,cls=''){if(toastEl)toastEl.classList.toggle('menu',G.state=='shop'||G.state=='levelup');uiEl.className=cls;uiEl.innerHTML=html;document.getElementById('pausebtn').style.display=(G.state=='play')?'block':'none'}
+UI.toast=m=>{toastEl.classList.toggle('menu',G.state=='shop'||G.state=='levelup'); // shop/level-up: toast sits at the bottom edge instead of over the cards
+  toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(UI._tt);UI._tt=setTimeout(()=>toastEl.classList.remove('on'),1400)};
 UI.title=()=>{G.state='title';R=null;const s=loadSave(),b=s.best;
   const wall=ART.map(a=>artDiv(a,88)).join('');
   ui(`<div class="title-wall top">${wall}</div>

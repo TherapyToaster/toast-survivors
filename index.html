@@ -80,8 +80,24 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 .cr{display:flex;gap:10px;align-items:center}.cr span{color:#aaa}.cr i{color:#00f0ff}
 #pausebtn{position:absolute;right:16px;top:14px;width:56px;height:56px;font-size:22px;padding:0;display:none;z-index:5}
 #pausemenu{position:absolute;inset:0;background:rgba(5,7,13,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6}
-#toast{position:absolute;left:50%;top:90px;transform:translateX(-50%);background:#FFD400;color:#05070d;padding:8px 18px;font-size:18px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7}#toast.on{opacity:1}
-#rotate{position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#FFD400;font-size:14px;display:none;pointer-events:none}
+#toast{position:absolute;left:50%;top:90px;transform:translateX(-50%);background:#FFD400;color:#05070d;padding:8px 18px;font-size:18px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7}#toast.on{opacity:1}#toast.menu{top:auto;bottom:6px;padding:5px 14px;font-size:16px}
+#rotate{position:fixed;left:0;right:0;bottom:0;text-align:center;color:#FFD400;font-size:14px;display:none;pointer-events:none;background:rgba(5,7,13,.85);padding:3px 0;z-index:8}
+/* ---- phone fixes: ~44 CSS px tap targets on touch screens (sizes in stage px, scaled by --tap = 44/SCALE) ---- */
+html.touchui .chip{min-height:var(--tap,44px);min-width:var(--tap,44px);font-size:18px;padding:6px 10px}
+html.touchui .btn{min-height:var(--tap,44px)}
+html.touchui .btn.buy{padding:10px 6px;font-size:20px}
+html.touchui .card.offer{gap:6px}
+html.touchui .oicon img{width:60px;height:60px}
+html.touchui .wslot{width:max(56px,var(--tap,44px));height:max(56px,var(--tap,44px))}
+html.touchui .shopbtns{gap:12px}
+html.touchui #pausebtn{width:max(56px,var(--tap,44px));height:max(56px,var(--tap,44px))}
+html.touchui #pausemenu{gap:18px}
+html.touchui #pausemenu .btn{min-width:360px}
+html.touchui #wmenu .wm{gap:10px}
+html.touchui .card.char{height:270px}
+html.touchui .card.char .port canvas{width:84px;height:84px}
+html.touchui .opts{gap:6px}
+html.touchui #ui.scr{gap:8px;padding:12px}
 
 /* ---- v2 polish: toast-shade card frames, glitch-in screens ---- */
 #ui.scr{animation:glitchin .38s steps(5) both}
@@ -109,7 +125,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <body>
 <div id="wrap"><canvas id="cv" width="1280" height="720"></canvas><div id="ui"></div>
 <button id="pausebtn" class="btn" data-act="pause" aria-label="Pause">II</button><div id="pausemenu"></div><div id="toast"></div></div>
-<div id="rotate">Turn your phone sideways for the best view</div>
+<div id="rotate">↻ Turn your phone sideways for the best view</div>
 <script>
 'use strict';
 // ===================================================================
@@ -536,7 +552,10 @@ const stick={on:false,id:null,ox:0,oy:0,x:0,y:0};
 let cv,cx2d,camX=0,camY=0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist2=(ax,ay,bx,by)=>(ax-bx)*(ax-bx)+(ay-by)*(ay-by), rr=(a,b)=>a+Math.random()*(b-a), pick=a=>a[(Math.random()*a.length)|0];
 const SAVE_KEY='toast-survivors-v1';
-function loadSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));return (v&&typeof v=='object'&&!Array.isArray(v))?v:{}}catch(e){return {}}}
+function loadSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));if(!(v&&typeof v=='object'&&!Array.isArray(v)))return {};
+  const b=v.best;if(b!==undefined&&!(b&&typeof b=='object'&&CHARS[b.char]&&Number.isFinite(+b.wave)))delete v.best; // corrupt best run: drop it rather than show a blank entry
+  else if(b){b.wave=+b.wave||0;b.burn=+b.burn||0;b.len=+b.len||10}
+  return v}catch(e){return {}}}
 function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s))}catch(e){}}
 
 // ---------- run setup ----------
@@ -1311,8 +1330,9 @@ function drawFx2(f,al,q){const g=cx2d;
 const UI={};let uiEl,toastEl,selChar='fatcoty',selBurn=0,selLen=10;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function artDiv(a,size,extra=''){return `<div class="art ${extra}" style="--w:${size}px;width:${size}px;height:${size}px;background-image:url('${a.f}');background-size:${size*a.n}px ${size}px;animation-duration:${a.n*.12}s" title="${esc(a.t)} — ${esc(a.by)}"></div>`}
-function ui(html,cls=''){uiEl.className=cls;uiEl.innerHTML=html;document.getElementById('pausebtn').style.display=(G.state=='play')?'block':'none'}
-UI.toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(UI._tt);UI._tt=setTimeout(()=>toastEl.classList.remove('on'),1400)};
+function ui(html,cls=''){if(toastEl)toastEl.classList.toggle('menu',G.state=='shop'||G.state=='levelup');uiEl.className=cls;uiEl.innerHTML=html;document.getElementById('pausebtn').style.display=(G.state=='play')?'block':'none'}
+UI.toast=m=>{toastEl.classList.toggle('menu',G.state=='shop'||G.state=='levelup'); // shop/level-up: toast sits at the bottom edge instead of over the cards
+  toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(UI._tt);UI._tt=setTimeout(()=>toastEl.classList.remove('on'),1400)};
 UI.title=()=>{G.state='title';R=null;const s=loadSave(),b=s.best;
   const wall=ART.map(a=>artDiv(a,88)).join('');
   ui(`<div class="title-wall top">${wall}</div>
@@ -1402,10 +1422,17 @@ function onUI(ev){const b=ev.target.closest('[data-act]');if(!b)return;auInit();
 // ===================================================================
 // MAIN — boot, scaling, input, test hooks.
 // ===================================================================
-let SCALE=1;
-function fit(){const w=innerWidth,h=innerHeight;SCALE=Math.min(w/VIEW_W,h/VIEW_H);const el=document.getElementById('wrap');el.style.transform=`scale(${SCALE})`;el.style.left=((w-VIEW_W*SCALE)/2)+'px';el.style.top=((h-VIEW_H*SCALE)/2)+'px';
-  document.getElementById('rotate').style.display=(h>w*1.15)?'block':'none'}
-function toLogical(e){const r=document.getElementById('wrap').getBoundingClientRect();return [(e.clientX-r.left)/SCALE,(e.clientY-r.top)/SCALE]}
+let SCALE=1,ROT=false; // ROT: portrait phones show the landscape stage rotated 90° (fills the tall screen)
+function isPortrait(){const coarse=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;return coarse&&innerHeight>innerWidth*1.15}
+function fit(){const w=innerWidth,h=innerHeight;const el=document.getElementById('wrap');ROT=isPortrait();
+  if(ROT){SCALE=Math.min(w/VIEW_H,h/VIEW_W);el.style.transform=`rotate(90deg) scale(${SCALE})`;el.style.left=(w/2+VIEW_H*SCALE/2)+'px';el.style.top=(h/2-VIEW_W*SCALE/2)+'px'}
+  else{SCALE=Math.min(w/VIEW_W,h/VIEW_H);el.style.transform=`scale(${SCALE})`;el.style.left=((w-VIEW_W*SCALE)/2)+'px';el.style.top=((h-VIEW_H*SCALE)/2)+'px'}
+  document.getElementById('rotate').style.display=(ROT||h>w*1.15)?'block':'none';
+  document.documentElement.style.setProperty('--tap',Math.round(Math.max(36,Math.min(96,44/SCALE)))+'px');
+  document.documentElement.classList.toggle('touchui',matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0)}
+// rotate(90deg) about the top-left maps local (x,y) -> (-y,x); inverse: local x = dy/S, local y = -dx/S
+function toLogical(e){const el=document.getElementById('wrap');if(ROT){const dx=e.clientX-parseFloat(el.style.left),dy=e.clientY-parseFloat(el.style.top);return [dy/SCALE,-dx/SCALE]}
+  const r=el.getBoundingClientRect();return [(e.clientX-r.left)/SCALE,(e.clientY-r.top)/SCALE]}
 function boot(){cv=document.getElementById('cv');cx2d=cv.getContext('2d');uiEl=document.getElementById('ui');toastEl=document.getElementById('toast');
   fit();addEventListener('resize',fit);
   addEventListener('keydown',e=>{keys[e.code]=true;auInit();if((e.code=='Escape'||e.code=='KeyP')&&G.state=='play')UI.pause(!G.paused)});
