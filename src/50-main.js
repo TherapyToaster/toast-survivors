@@ -1,10 +1,17 @@
 // ===================================================================
 // MAIN — boot, scaling, input, test hooks.
 // ===================================================================
-let SCALE=1;
-function fit(){const w=innerWidth,h=innerHeight;SCALE=Math.min(w/VIEW_W,h/VIEW_H);const el=document.getElementById('wrap');el.style.transform=`scale(${SCALE})`;el.style.left=((w-VIEW_W*SCALE)/2)+'px';el.style.top=((h-VIEW_H*SCALE)/2)+'px';
-  document.getElementById('rotate').style.display=(h>w*1.15)?'block':'none'}
-function toLogical(e){const r=document.getElementById('wrap').getBoundingClientRect();return [(e.clientX-r.left)/SCALE,(e.clientY-r.top)/SCALE]}
+let SCALE=1,ROT=false; // ROT: portrait phones show the landscape stage rotated 90° (fills the tall screen)
+function isPortrait(){const coarse=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;return coarse&&innerHeight>innerWidth*1.15}
+function fit(){const w=innerWidth,h=innerHeight;const el=document.getElementById('wrap');ROT=isPortrait();
+  if(ROT){SCALE=Math.min(w/VIEW_H,h/VIEW_W);el.style.transform=`rotate(90deg) scale(${SCALE})`;el.style.left=(w/2+VIEW_H*SCALE/2)+'px';el.style.top=(h/2-VIEW_W*SCALE/2)+'px'}
+  else{SCALE=Math.min(w/VIEW_W,h/VIEW_H);el.style.transform=`scale(${SCALE})`;el.style.left=((w-VIEW_W*SCALE)/2)+'px';el.style.top=((h-VIEW_H*SCALE)/2)+'px'}
+  document.getElementById('rotate').style.display=(ROT||h>w*1.15)?'block':'none';
+  document.documentElement.style.setProperty('--tap',Math.round(Math.max(36,Math.min(96,44/SCALE)))+'px');
+  document.documentElement.classList.toggle('touchui',matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0)}
+// rotate(90deg) about the top-left maps local (x,y) -> (-y,x); inverse: local x = dy/S, local y = -dx/S
+function toLogical(e){const el=document.getElementById('wrap');if(ROT){const dx=e.clientX-parseFloat(el.style.left),dy=e.clientY-parseFloat(el.style.top);return [dy/SCALE,-dx/SCALE]}
+  const r=el.getBoundingClientRect();return [(e.clientX-r.left)/SCALE,(e.clientY-r.top)/SCALE]}
 function boot(){cv=document.getElementById('cv');cx2d=cv.getContext('2d');uiEl=document.getElementById('ui');toastEl=document.getElementById('toast');
   fit();addEventListener('resize',fit);
   addEventListener('keydown',e=>{keys[e.code]=true;auInit();if((e.code=='Escape'||e.code=='KeyP')&&G.state=='play')UI.pause(!G.paused)});

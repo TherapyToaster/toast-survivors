@@ -80,8 +80,24 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 .cr{display:flex;gap:10px;align-items:center}.cr span{color:#aaa}.cr i{color:#00f0ff}
 #pausebtn{position:absolute;right:16px;top:14px;width:56px;height:56px;font-size:22px;padding:0;display:none;z-index:5}
 #pausemenu{position:absolute;inset:0;background:rgba(5,7,13,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6}
-#toast{position:absolute;left:50%;top:90px;transform:translateX(-50%);background:#FFD400;color:#05070d;padding:8px 18px;font-size:18px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7}#toast.on{opacity:1}
-#rotate{position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#FFD400;font-size:14px;display:none;pointer-events:none}
+#toast{position:absolute;left:50%;top:90px;transform:translateX(-50%);background:#FFD400;color:#05070d;padding:8px 18px;font-size:18px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7}#toast.on{opacity:1}#toast.menu{top:auto;bottom:6px;padding:5px 14px;font-size:16px}
+#rotate{position:fixed;left:0;right:0;bottom:0;text-align:center;color:#FFD400;font-size:14px;display:none;pointer-events:none;background:rgba(5,7,13,.85);padding:3px 0;z-index:8}
+/* ---- phone fixes: ~44 CSS px tap targets on touch screens (sizes in stage px, scaled by --tap = 44/SCALE) ---- */
+html.touchui .chip{min-height:var(--tap,44px);min-width:var(--tap,44px);font-size:18px;padding:6px 10px}
+html.touchui .btn{min-height:var(--tap,44px)}
+html.touchui .btn.buy{padding:10px 6px;font-size:20px}
+html.touchui .card.offer{gap:6px}
+html.touchui .oicon img{width:60px;height:60px}
+html.touchui .wslot{width:max(56px,var(--tap,44px));height:max(56px,var(--tap,44px))}
+html.touchui .shopbtns{gap:12px}
+html.touchui #pausebtn{width:max(56px,var(--tap,44px));height:max(56px,var(--tap,44px))}
+html.touchui #pausemenu{gap:18px}
+html.touchui #pausemenu .btn{min-width:360px}
+html.touchui #wmenu .wm{gap:10px}
+html.touchui .card.char{height:270px}
+html.touchui .card.char .port canvas{width:84px;height:84px}
+html.touchui .opts{gap:6px}
+html.touchui #ui.scr{gap:8px;padding:12px}
 
 /* ---- v2 polish: toast-shade card frames, glitch-in screens ---- */
 #ui.scr{animation:glitchin .38s steps(5) both}
@@ -109,7 +125,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <body>
 <div id="wrap"><canvas id="cv" width="1280" height="720"></canvas><div id="ui"></div>
 <button id="pausebtn" class="btn" data-act="pause" aria-label="Pause">II</button><div id="pausemenu"></div><div id="toast"></div></div>
-<div id="rotate">Turn your phone sideways for the best view</div>
+<div id="rotate">↻ Turn your phone sideways for the best view</div>
 <script>
 /*__GAME_JS__*/
 </script>
